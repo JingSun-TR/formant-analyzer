@@ -1,0 +1,155 @@
+/* === Formant Analyzer — Design === */
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface2: #242836;
+  --text: #e8eaed; --text-secondary: #9aa0b0; --text-muted: #5a6070;
+  --border: #2d3240; --accent: #4ecdc4; --danger: #ff6b6b;
+  --f1: #ff6b6b; --f2: #4ecdc4; --f3: #ffe66d; --f4: #a78bfa;
+  --radius: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+}
+
+.header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+}
+.header-inner {
+  max-width: 1500px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.header h1 { font-size: 1rem; font-weight: 600; }
+
+.status-badge {
+  padding: 3px 10px; border-radius: 9999px; font-size: 0.72rem;
+  font-weight: 600; border: 1px solid var(--border);
+}
+.status-badge.idle { background: var(--surface2); color: var(--text-muted); }
+.status-badge.recording { background: #3d1a1a; color: var(--danger); border-color: var(--danger); animation: pulse 1.5s infinite; }
+.status-badge.running { background: #1a3d2a; color: var(--accent); border-color: var(--accent); }
+
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+.header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 14px; border-radius: 6px; font-size: 0.78rem;
+  font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-family: inherit;
+  transition: all 0.15s; white-space: nowrap;
+}
+.btn:hover { background: #2d3344; }
+.btn-primary { background: #1a6b5a; border-color: #1a6b5a; color: white; }
+.btn-primary:hover { background: #1f8259; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-sm { padding: 3px 10px; font-size: 0.7rem; }
+
+.select-input {
+  padding: 5px 10px; border-radius: 6px; font-size: 0.76rem;
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border); font-family: inherit;
+  max-width: 150px;
+}
+
+/* Main Layout */
+.main-layout {
+  display: grid; grid-template-columns: 1fr 320px;
+  max-width: 1500px; margin: 0 auto; gap: 0;
+}
+@media (max-width: 1000px) { .main-layout { grid-template-columns: 1fr; } }
+
+/* Viz Panel */
+.viz-panel { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.viz-section {
+  background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border); overflow: hidden;
+}
+.viz-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+}
+.viz-header h3 { font-size: 0.78rem; font-weight: 600; }
+.viz-info { font-size: 0.7rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.viz-legend { display: flex; gap: 12px; font-size: 0.68rem; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+.viz-canvas { width: 100%; height: 180px; display: block; }
+
+/* Controls Panel */
+.controls-panel {
+  background: var(--surface); border-left: 1px solid var(--border);
+  padding: 14px; overflow-y: auto; max-height: calc(100vh - 56px);
+}
+
+.panel-section {
+  margin-bottom: 18px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-section h3 { font-size: 0.82rem; font-weight: 600; margin-bottom: 8px; }
+
+/* Formant Values */
+.formant-values { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fv-item {
+  background: var(--surface2); border-radius: 6px; padding: 8px 10px;
+  display: flex; align-items: baseline; gap: 4px;
+}
+.fv-label { font-size: 0.72rem; font-weight: 600; }
+.fv-item:nth-child(1) .fv-label { color: var(--f1); }
+.fv-item:nth-child(2) .fv-label { color: var(--f2); }
+.fv-item:nth-child(3) .fv-label { color: var(--f3); }
+.fv-item:nth-child(4) .fv-label { color: var(--f4); }
+.fv-value {
+  font-size: 1.2rem; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace; margin-left: auto;
+}
+.fv-unit { font-size: 0.65rem; color: var(--text-muted); }
+
+/* Template */
+.template-controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.template-controls label { font-size: 0.72rem; color: var(--text-secondary); }
+.input {
+  padding: 6px 10px; border-radius: 6px; font-size: 0.78rem;
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border); font-family: inherit;
+}
+
+.template-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; border-radius: 4px; margin-bottom: 4px;
+  background: var(--surface2); font-size: 0.75rem;
+}
+.template-item .phoneme { font-weight: 600; color: var(--accent); }
+.template-item .values { font-size: 0.7rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
+
+/* Comparison */
+.comparison-bar {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+  font-size: 0.72rem;
+}
+.comp-label { width: 50px; font-weight: 500; }
+.comp-template { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.comp-learner { color: var(--f1); font-family: 'JetBrains Mono', monospace; }
+.comp-diff {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  padding: 1px 6px; border-radius: 4px;
+}
+.comp-diff.good { background: #1a3d2a; color: var(--accent); }
+.comp-diff.warn { background: #3d2a1a; color: #e6a817; }
+.comp-diff.bad { background: #3d1a1a; color: var(--danger); }
+
+/* Feedback */
+.feedback-box {
+  background: var(--surface2); border-radius: 6px; padding: 12px;
+  border: 1px solid var(--border); min-height: 60px;
+  font-size: 0.78rem; line-height: 1.6;
+}
+
+.control-group { margin-bottom: 10px; }
+.control-group label {
+  display: block; font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 4px;
+}
+.control-group input[type="range"] { width: 100%; accent-color: var(--accent); }
